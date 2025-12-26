@@ -21,20 +21,18 @@ void setup() {
   // Wajah
   display.drawCircle(64, 32, 30, SSD1306_WHITE);
 
-  // Mata (menyipit)
-  display.drawLine(48, 22, 56, 24, SSD1306_WHITE);
-  display.drawLine(72, 24, 80, 22, SSD1306_WHITE);
+  // Mata lemas
+  display.drawLine(50, 24, 58, 24, SSD1306_WHITE);
+  display.drawLine(70, 24, 78, 24, SSD1306_WHITE);
 
-  // Alis marah
-  display.drawLine(44, 18, 56, 22, SSD1306_WHITE);
-  display.drawLine(72, 22, 84, 18, SSD1306_WHITE);
+  // Mulut buka
+  display.drawCircle(64, 44, 5, SSD1306_WHITE);
 
-  // Mulut marah
-  display.drawLine(52, 44, 76, 44, SSD1306_WHITE);
+  // Keringat
+  display.drawCircle(88, 20, 3, SSD1306_WHITE);
+  display.drawLine(88, 23, 88, 30, SSD1306_WHITE);
 
   display.display();
-
-
 
 }
 
