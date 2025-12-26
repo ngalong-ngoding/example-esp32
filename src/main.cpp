@@ -1,14 +1,23 @@
 #include <Arduino.h>
 
-#define LED_PIN 4
+#define SOUND_AO 34
+#define LED 4
 
 void setup() {
-  pinMode(LED_PIN, OUTPUT);     // Set GPIO 4 sebagai OUTPUT
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
 }
 
 void loop() {
-  digitalWrite(LED_PIN, HIGH); // LED ON
-  delay(1000);                 // 1 detik
-  digitalWrite(LED_PIN, LOW);  // LED OFF
-  delay(1000); 
+  int value = analogRead(SOUND_AO);
+  Serial.println(value);
+  if(value > 50) {
+    Serial.println("NYALAAAAA");
+    digitalWrite(LED,HIGH);
+    delay(1000);
+    digitalWrite(LED,LOW);
+  }
+  delay(100);
 }
+
+
