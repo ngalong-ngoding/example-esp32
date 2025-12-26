@@ -1,23 +1,37 @@
-#include <Arduino.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 
-#define SOUND_AO 34
-#define LED 4
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 
 void setup() {
   Serial.begin(115200);
-  pinMode(LED, OUTPUT);
-}
+  Wire.begin(21, 22);
 
-void loop() {
-  int value = analogRead(SOUND_AO);
-  Serial.println(value);
-  if(value > 50) {
-    Serial.println("NYALAAAAA");
-    digitalWrite(LED,HIGH);
-    delay(1000);
-    digitalWrite(LED,LOW);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println("OLED gagal init");
+    while (true);
   }
-  delay(100);
+
+  display.clearDisplay();
+
+  // Wajah
+  display.drawCircle(64, 32, 30, SSD1306_WHITE);
+
+  // Mata
+  display.fillCircle(52, 24, 3, SSD1306_WHITE);
+  display.fillCircle(76, 24, 3, SSD1306_WHITE);
+
+  // Mulut (senyum)
+  display.drawLine(50, 40, 78, 40, SSD1306_WHITE);
+  display.drawLine(50, 40, 54, 44, SSD1306_WHITE);
+  display.drawLine(78, 40, 74, 44, SSD1306_WHITE);
+
+  display.display();
+
 }
 
-
+void loop() {}
