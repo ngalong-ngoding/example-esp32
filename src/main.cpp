@@ -21,19 +21,17 @@ void setup() {
   // Wajah
   display.drawCircle(64, 32, 30, SSD1306_WHITE);
 
-  // Mata lemas
-  display.drawLine(50, 24, 58, 24, SSD1306_WHITE);
-  display.drawLine(70, 24, 78, 24, SSD1306_WHITE);
+  // Mata terganggu
+  display.drawLine(50, 24, 58, 28, SSD1306_WHITE);
+  display.drawLine(50, 28, 58, 24, SSD1306_WHITE);
 
-  // Mulut buka
-  display.drawCircle(64, 44, 5, SSD1306_WHITE);
+  display.drawLine(70, 24, 78, 28, SSD1306_WHITE);
+  display.drawLine(70, 28, 78, 24, SSD1306_WHITE);
 
-  // Keringat
-  display.drawCircle(88, 20, 3, SSD1306_WHITE);
-  display.drawLine(88, 23, 88, 30, SSD1306_WHITE);
+  // Mulut terbuka kecil
+  display.drawCircle(64, 44, 4, SSD1306_WHITE);
 
   display.display();
-
 }
 
 void loop() {}
