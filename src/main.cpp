@@ -1,37 +1,59 @@
 #include <Wire.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
+#include <MAX30105.h>
+#include <heartRate.h>
 
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
+MAX30105 particleSensor;
 
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+const byte RATE_SIZE = 4; // jumlah sample untuk rata-rata
+byte rates[RATE_SIZE];
+byte rateSpot = 0;
+long lastBeat = 0;
+
+float beatsPerMinute;
+int beatAvg;
 
 void setup() {
   Serial.begin(115200);
   Wire.begin(21, 22);
 
-  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-    Serial.println("OLED gagal init");
-    while (true);
+  if (!particleSensor.begin(Wire, I2C_SPEED_FAST)) {
+    Serial.println("Sensor MAX30102 tidak ditemukan!");
+    while (1);
   }
 
-  display.clearDisplay();
+  Serial.println("Sensor ditemukan!");
 
-  // Wajah
-  display.drawCircle(64, 32, 30, SSD1306_WHITE);
-
-  // Mata terganggu
-  display.drawLine(50, 24, 58, 28, SSD1306_WHITE);
-  display.drawLine(50, 28, 58, 24, SSD1306_WHITE);
-
-  display.drawLine(70, 24, 78, 28, SSD1306_WHITE);
-  display.drawLine(70, 28, 78, 24, SSD1306_WHITE);
-
-  // Mulut terbuka kecil
-  display.drawCircle(64, 44, 4, SSD1306_WHITE);
-
-  display.display();
+  particleSensor.setup(); // default config
+  particleSensor.setPulseAmplitudeRed(0x0A);  // LED merah kecil
+  particleSensor.setPulseAmplitudeGreen(0);   // matikan LED hijau
 }
 
-void loop() {}
+void loop() {
+  long irValue = particleSensor.getIR();
+
+  if (checkForBeat(irValue)) {
+    long delta = millis() - lastBeat;
+    lastBeat = millis();
+
+    beatsPerMinute = 60 / (delta / 1000.0);
+
+    if (beatsPerMinute < 255 && beatsPerMinute > 20) {
+      rates[rateSpot++] = (byte)beatsPerMinute;
+      rateSpot %= RATE_SIZE;
+
+      beatAvg = 0;
+      for (byte x = 0; x < RATE_SIZE; x++)
+        beatAvg += rates[x];
+      beatAvg /= RATE_SIZE;
+    }
+
+    Serial.print("BPM: ");
+    Serial.print(beatsPerMinute);
+    Serial.print(" | AVG BPM: ");
+    Serial.println(beatAvg);
+  }
+
+  if (irValue < 50000) {
+    Serial.println("Letakkan jari di sensor");
+  }
+}
